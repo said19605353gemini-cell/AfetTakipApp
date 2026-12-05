@@ -765,6 +765,7 @@
         let markerLayer = null;
         let mapMarkers = [];
         let pendingFocusIncident = null;
+        let needsMapRecenter = false;
 
         let autoRefreshEnabled = true;
         let autoRefreshTimer = null;
@@ -772,6 +773,20 @@
         let lastResetAt = 0;
         let activeRequestSeq = 0;
         let activeAbortController = null;
+        let isFetching = false;
+
+        function normalizeSearchText(str) {
+            return String(str || '')
+                .toLocaleLowerCase('tr-TR')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/ı/g, 'i')
+                .replace(/ğ/g, 'g')
+                .replace(/ü/g, 'u')
+                .replace(/ş/g, 's')
+                .replace(/ö/g, 'o')
+                .replace(/ç/g, 'c');
+        }
 
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
@@ -999,12 +1014,14 @@
         }
 
         async function loadData(isBackground = false) {
+            if (isBackground && isFetching) return;
             const mySeq = ++activeRequestSeq;
             if (activeAbortController) {
                 try { activeAbortController.abort(); } catch (e) {}
             }
             const controller = new AbortController();
             activeAbortController = controller;
+            isFetching = true;
             const timeoutId = setTimeout(() => controller.abort(), 14000);
 
             const container = document.getElementById('cardList');
@@ -1058,6 +1075,8 @@
 
                 clearTimeout(timeoutId);
                 if (mySeq !== activeRequestSeq) return;
+                isFetching = false;
+                activeAbortController = null;
 
                 const mapped = features.map(mapGdacsFeature);
                 const seen = new Set();
@@ -1072,7 +1091,11 @@
                 applyFilters();
             } catch (err) {
                 clearTimeout(timeoutId);
-                if (mySeq !== activeRequestSeq || err.name === 'AbortError') return;
+                if (mySeq !== activeRequestSeq) return;
+                if (err.name === 'AbortError') {
+                    isFetching = false;
+                    return;
+                }
                 await loadFallbackEvents(mySeq, isBackground);
             }
         }
@@ -1088,6 +1111,8 @@
                 );
                 clearTimeout(timeoutId);
                 if (mySeq !== activeRequestSeq) return;
+                isFetching = false;
+                activeAbortController = null;
 
                 const cutoffMs = Date.now() - currentDays * 86400000;
                 const mapped = features
@@ -1105,6 +1130,8 @@
                 applyFilters();
             } catch (e) {
                 if (mySeq !== activeRequestSeq) return;
+                isFetching = false;
+                activeAbortController = null;
                 if (!isBackground) {
                     container.innerHTML = `
                         <div class="state-box" style="color: #F87171;">
@@ -1123,7 +1150,9 @@
             el.classList.add('active');
             currentScope = scope;
             currentPage = 1;
-            if (map && !pendingFocusIncident) {
+            needsMapRecenter = true;
+            if (map && !pendingFocusIncident && document.getElementById('map-view').style.display === 'block') {
+                needsMapRecenter = false;
                 if (scope === 'TR') {
                     map.setView([39.0, 35.0], 5);
                 } else {
@@ -1163,7 +1192,14 @@
         }
 
         function onSearchInput() {
-            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            searchQuery = normalizeSearchText(document.getElementById('searchInput').value.trim());
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            searchQuery = '';
             currentPage = 1;
             applyFilters();
         }
@@ -1182,8 +1218,8 @@
                 if (currentScope === 'TR' && item.scope !== 'TR') return false;
                 if (currentType !== 'ALL' && item.type !== currentType) return false;
                 if (searchQuery) {
-                    const typeWords = item.type === 'FIRE' ? 'yangın orman fire' : 'sel taşkın flood';
-                    const haystack = `${item.title} ${item.countryTr} ${item.summary} ${item.riskLabel} ${typeWords}`.toLowerCase();
+                    const typeWords = item.type === 'FIRE' ? 'yangin orman fire' : 'sel taskin flood';
+                    const haystack = normalizeSearchText(`${item.title} ${item.countryTr} ${item.summary} ${item.riskLabel} ${typeWords}`);
                     if (!haystack.includes(searchQuery)) return false;
                 }
                 return true;
@@ -1217,6 +1253,9 @@
             if (!currentFilteredList.length) {
                 const timeLabel = currentDays === 1 ? '24 saatte' : (currentDays === 365 ? '1 yılda' : `${currentDays} günde`);
                 const scopeLabel = currentScope === 'TR' ? 'Türkiye için' : 'bu aralıkta';
+                const suggestClearSearch = searchQuery
+                    ? `<button class="btn-quick" onclick="clearSearch()">✖ Aramayı Temizle</button>`
+                    : '';
                 const suggestLonger = currentDays < 365
                     ? `<button class="btn-quick" onclick="quickSwitchTime(${currentDays < 30 ? 30 : 365})">📅 Son ${currentDays < 30 ? '30 Günü' : '1 Yılı'} Göster</button>`
                     : '';
@@ -1227,7 +1266,7 @@
                 container.innerHTML = `
                     <div class="state-box">
                         Son ${timeLabel} ${scopeLabel} eşleşen yangın veya sel kaydı bulunamadı.
-                        ${(suggestLonger || suggestGlobal) ? `<div class="state-actions">${suggestLonger}${suggestGlobal}</div>` : ''}
+                        ${(suggestClearSearch || suggestLonger || suggestGlobal) ? `<div class="state-actions">${suggestClearSearch}${suggestLonger}${suggestGlobal}</div>` : ''}
                     </div>`;
                 return;
             }
@@ -1361,10 +1400,19 @@
 
             setTimeout(() => {
                 map.invalidateSize();
+                if (needsMapRecenter && !pendingFocusIncident) {
+                    needsMapRecenter = false;
+                    if (currentScope === 'TR') {
+                        map.setView([39.0, 35.0], 5);
+                    } else {
+                        map.setView([20.0, 15.0], 2);
+                    }
+                }
                 updateMapMarkers(currentFilteredList);
                 if (pendingFocusIncident) {
                     const target = pendingFocusIncident;
                     pendingFocusIncident = null;
+                    needsMapRecenter = false;
                     map.flyTo([target.lat, target.lon], 8, { duration: 0.7 });
                     const match = mapMarkers.find(m => m._incidentId === target.id);
                     if (match) match.openPopup();
@@ -1380,6 +1428,9 @@
             items.forEach(item => {
                 if (isNaN(item.lat) || isNaN(item.lon)) return;
                 const radius = item.riskRank === 3 ? 11 : (item.riskRank === 2 ? 9 : 7);
+                const popupTitle = (currentScope === 'GLOBAL' && item.scope === 'TR')
+                    ? `Türkiye • ${item.title}`
+                    : item.title;
                 const marker = L.circleMarker([item.lat, item.lon], {
                     radius,
                     fillColor: item.badgeBg,
@@ -1387,7 +1438,7 @@
                     weight: 1.5,
                     fillOpacity: 0.9
                 }).bindPopup(
-                    `<strong>${escapeHtml(item.title)}</strong><br>` +
+                    `<strong>${escapeHtml(popupTitle)}</strong><br>` +
                     `${item.type === 'FIRE' ? '🔥 Orman Yangını' : '🌊 Sel & Taşkın'} • ${escapeHtml(item.riskLabel)}<br>` +
                     `${escapeHtml(item.summary)}<br>` +
                     `<small>Tarih: ${escapeHtml(formatTrDate(item.eventMs))}</small>`
