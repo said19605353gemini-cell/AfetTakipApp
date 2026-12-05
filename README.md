@@ -8,19 +8,18 @@ Orman yangınları (sıcak termal anomaliler) ve ani su baskınları/selleri NAS
 ---
 
 ## 📱 Özellikler
-- **Yangın ve Termal Sıcak Noktalar**: NASA MODIS ve VIIRS uydularından alınan anlık termal piksel tespitleri ve yangın yayılım durumu.
-- **Sel ve Taşkın Uyarıları**: Nehir debi uyarıları, ani aşırı yağış riskleri ve su baskını afet bildirimleri.
-- **Tarih Aralığı Analizi**: Son 24 Saat, 3 Gün, 7 Gün, 15 Gün, 30 Gün, 90 Gün, 1 Sene, 3 Sene, 5 Sene ve 10 Sene afet kayıtları.
-- **Engelsiz Harita Görünümü**: ArcGIS World Dark Gray altyapısıyla yangın ve sel odaklarındaki yüksek kontrastlı görselleştirme.
-- **Müdahale & Durum Detayları**: Yangının kontrol durumu (Aktif, Kontrol Altında, Soğutma) ve tahmini etkilenen alan (hektar).
+- **Canlı Yangın Takibi**: GWIS (Copernicus) uydu verileriyle güncel orman yangınları, risk seviyesi ve etkilenen alan (hektar) bilgisi.
+- **Canlı Sel ve Taşkın Takibi**: GloFAS taşkın radarından anlık su baskını ve nehir taşkını bildirimleri.
+- **Sade Son Kullanıcı Arayüzü**: Son 24 Saat, 7 Gün, 30 Gün ve 1 Yıl filtreleri; Türkiye (il bazlı yakın konum eşleşmesi) ve Dünya görünümü.
+- **Her Açılışta Taze Veri**: Uygulama her açıldığında veya öne geldiğinde eski önbellek temizlenir ve canlı veriler yeniden çekilir.
+- **Harita Görünümü**: ArcGIS World Dark Gray altyapısı üzerinde olay odaklı harita ve tek dokunuşla konuma odaklanma.
 
 ---
 
 ## 📡 Veri Kaynakları
-- 🛰️ **NASA FIRMS** (Fire Information for Resource Management System)
-- 🌲 **OGM** (Orman Genel Müdürlüğü Yangın Harekat Merkezi)
-- 🌊 **MGM & AFAD** (Meteoroloji Genel Müdürlüğü Radar & Erken Uyarıları)
-- 🇪🇺 **Copernicus EMS** (European Emergency Management Service)
+- 🌐 **GDACS** (Global Disaster Alert and Coordination System — BM & Avrupa Komisyonu)
+- 🔥 **GWIS** (Global Wildfire Information System — Uydu Orman Yangını Takibi)
+- 🌊 **GloFAS** (Global Flood Awareness System — Copernicus Taşkın Radarı)
 
 ---
 

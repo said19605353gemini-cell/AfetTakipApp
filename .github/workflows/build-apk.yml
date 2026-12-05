@@ -1,4 +1,4 @@
-﻿name: Build Android APK (High Performance)
+name: Build Android APK (High Performance)
 
 on:
   push:
@@ -65,8 +65,8 @@ jobs:
           - 📱 DepremAppMobile mobil standartlarında modern ve responsive tasarım
           - ⚡ 4 Çekirdekli yüksek performanslı Gradle mimarisi ile derlendi
           - 🗺️ ArcGIS World Dark Gray harita (403 veya API key hatası vermez)
-          - 📅 Genişletilmiş zaman aralıkları: 24 Saat, 3-7-15-30-90 Gün, 1-3-5-10 Sene
-          - 🔍 Akordiyon detay kartları ve dinamik veri filtreleme
+          - 📅 Sadeleştirilmiş zaman filtreleri: 24 Saat, 7 Gün, 30 Gün, 1 Yıl
+          - 🛰️ GDACS / GWIS / GloFAS canlı yangın ve sel verileri (her açılışta taze veri)
           
           📦 **Doğrudan İndirme:** Aşağıdaki `app-debug.apk` dosyasını telefonunuza yükleyip hemen kullanabilirsiniz.
         files: android/app/build/outputs/apk/debug/app-debug.apk

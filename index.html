@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>Afet Radar Mobil</title>
     <meta name="theme-color" content="#0B1120">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -43,6 +46,7 @@
             overflow-x: hidden;
         }
 
+        /* HEADER */
         header {
             position: sticky;
             top: 0;
@@ -55,6 +59,7 @@
             justify-content: space-between;
             border-bottom: 1px solid #1E293B;
             width: 100%;
+            min-height: 59px;
         }
 
         .header-title {
@@ -77,16 +82,46 @@
             font-size: 17px;
         }
 
+        .header-text {
+            min-width: 0;
+        }
+
         .header-text h1 {
             font-size: 15px;
             font-weight: 800;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .header-text p {
             font-size: 11px;
-            color: #F87171;
-            font-weight: 600;
+            color: #94A3B8;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            margin-top: 1px;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10B981;
+            margin-right: 5px;
+            animation: pulseLive 2s infinite;
+            flex-shrink: 0;
+        }
+
+        .live-dot.paused {
+            background: #64748B;
+            animation: none;
+        }
+
+        @keyframes pulseLive {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
         }
 
         .header-actions {
@@ -98,14 +133,20 @@
         .btn-refresh {
             background: #1E293B;
             border: 1px solid #334155;
-            color: #F87171;
+            color: #38BDF8;
             border-radius: 8px;
-            padding: 6px 12px;
+            padding: 6px 11px;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
+            white-space: nowrap;
         }
 
+        .btn-refresh:active {
+            transform: scale(0.96);
+        }
+
+        /* STATS */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -138,8 +179,11 @@
             font-weight: 800;
             margin-top: 2px;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
+        /* FILTERS */
         .filter-section {
             padding: 8px 16px;
             display: flex;
@@ -166,6 +210,10 @@
             width: 100%;
             font-size: 13px;
             margin-left: 8px;
+        }
+
+        .search-box input::placeholder {
+            color: #64748B;
         }
 
         .filter-group {
@@ -209,6 +257,7 @@
             font-weight: 700;
         }
 
+        /* CARDS */
         .eq-list {
             padding: 8px 16px;
             display: flex;
@@ -228,6 +277,11 @@
             width: 100%;
             min-width: 0;
             cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        .eq-card.expanded {
+            border-color: #475569;
         }
 
         .eq-card-header {
@@ -251,15 +305,16 @@
         }
 
         .eq-badge .mag {
-            font-size: 18px;
+            font-size: 19px;
             line-height: 1;
         }
 
         .eq-badge .type {
             font-size: 8px;
             text-transform: uppercase;
-            opacity: 0.9;
-            margin-top: 2px;
+            opacity: 0.95;
+            margin-top: 3px;
+            letter-spacing: 0.3px;
         }
 
         .eq-info {
@@ -272,6 +327,7 @@
             font-weight: 700;
             color: #F8FAFC;
             line-height: 1.3;
+            word-break: break-word;
         }
 
         .eq-sub {
@@ -284,13 +340,66 @@
             flex-wrap: wrap;
         }
 
-        .eq-country-tag {
-            background: #334155;
-            color: #F87171;
+        .eq-tag {
             padding: 2px 6px;
             border-radius: 4px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .eq-tag-fire {
+            background: rgba(239, 68, 68, 0.18);
+            color: #FCA5A5;
+        }
+
+        .eq-tag-flood {
+            background: rgba(56, 189, 248, 0.18);
+            color: #7DD3FC;
+        }
+
+        .eq-risk-pill {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .risk-high {
+            background: rgba(239, 68, 68, 0.22);
+            color: #F87171;
+        }
+
+        .risk-med {
+            background: rgba(245, 158, 11, 0.22);
+            color: #FBBF24;
+        }
+
+        .risk-low {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34D399;
+        }
+
+        .eq-meta {
+            text-align: right;
+            font-size: 11px;
+            color: #94A3B8;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .eq-date-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-top: 2px;
+            font-size: 11px;
+            color: #94A3B8;
+            flex-wrap: wrap;
         }
 
         .eq-details {
@@ -306,6 +415,71 @@
             display: block;
         }
 
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-card-action {
+            background: #0F172A;
+            border: 1px solid #334155;
+            color: #38BDF8;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+
+        .btn-card-action:active {
+            transform: scale(0.96);
+        }
+
+        /* EMPTY & LOADING STATES */
+        .state-box {
+            text-align: center;
+            padding: 28px 16px;
+            color: #94A3B8;
+            font-size: 13px;
+            background: #1E293B;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+
+        .state-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-quick {
+            background: #0F172A;
+            border: 1px solid #334155;
+            color: #F8FAFC;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* BOTTOM NAV */
         nav.bottom-nav {
             position: fixed;
             bottom: 0;
@@ -330,16 +504,19 @@
             color: #64748B;
             font-size: 11px;
             cursor: pointer;
+            user-select: none;
         }
 
         .nav-item.active {
             color: #EF4444;
+            font-weight: 700;
         }
 
+        /* MAP */
         #map-view {
             display: none;
             position: fixed;
-            top: 58px;
+            top: 59px;
             bottom: 56px;
             left: 50%;
             transform: translateX(-50%);
@@ -357,6 +534,7 @@
             background: #0B1120 !important;
         }
 
+        /* PAGINATION */
         .pagination-container {
             display: flex;
             align-items: center;
@@ -380,12 +558,24 @@
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .page-btn:active {
+            transform: scale(0.92);
         }
 
         .page-btn.active {
             background: #EF4444;
             color: #FFF;
             border-color: #EF4444;
+        }
+
+        .page-btn.disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            pointer-events: none;
         }
     </style>
 </head>
@@ -398,11 +588,14 @@
                 <div class="header-badge">🔥</div>
                 <div class="header-text">
                     <h1>AFET RADAR</h1>
-                    <p id="clock-display">TR: --:-- | UTC: --:--</p>
+                    <p id="live-indicator" onclick="toggleAutoRefresh()" style="cursor: pointer;">
+                        <span class="live-dot" id="live-dot"></span>
+                        <span id="live-text">Canlı</span>
+                    </p>
                 </div>
             </div>
             <div class="header-actions">
-                <button class="btn-refresh" onclick="renderAll()">🔄 Yenile</button>
+                <button class="btn-refresh" onclick="resetAndLoadData(true)">🔄 Yenile</button>
             </div>
         </header>
 
@@ -410,60 +603,64 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <div class="stat-title">Toplam Olay</div>
-                    <div class="stat-val" id="statTotal" style="color: #38BDF8;">0</div>
+                    <div class="stat-val" id="statTotal" style="color: #E2E8F0;">-</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-title">Orman Yangını</div>
-                    <div class="stat-val" id="statFire" style="color: #F87171;">0</div>
+                    <div class="stat-val" id="statFire" style="color: #F87171;">-</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-title">Sel & Taşkın</div>
-                    <div class="stat-val" id="statFlood" style="color: #38BDF8;">0</div>
+                    <div class="stat-val" id="statFlood" style="color: #38BDF8;">-</div>
                 </div>
             </div>
 
             <div class="filter-section">
                 <div class="search-box">
                     <span>🔍</span>
-                    <input type="text" id="searchInput" placeholder="Bölge veya afet türü ara..."
-                        oninput="applyFilters()">
+                    <input type="text" id="searchInput" placeholder="Şehir, ülke veya afet ara (Örn: Antalya, Sel)..."
+                        oninput="onSearchInput()">
                 </div>
 
                 <div class="filter-group">
-                    <div class="filter-wrap">
-                        <div class="pill active" id="pill-tr" onclick="setScope('TR', this)">🇹🇷 Türkiye Olayları</div>
-                        <div class="pill" id="pill-global" onclick="setScope('GLOBAL', this)">🌐 Küresel Afetler</div>
+                    <div class="filter-wrap" id="scopeFilters">
+                        <div class="pill active" id="pill-tr" onclick="setScope('TR', this)">🇹🇷 Türkiye</div>
+                        <div class="pill" id="pill-global" onclick="setScope('GLOBAL', this)">🌍 Dünya</div>
                     </div>
                 </div>
 
                 <div class="filter-group">
-                    <span class="filter-group-title">Tür Seçimi:</span>
-                    <div class="filter-wrap">
-                        <div class="pill active" onclick="setType('ALL', this)">Tümü</div>
-                        <div class="pill" onclick="setType('FIRE', this)">🔥 Yangın</div>
-                        <div class="pill" onclick="setType('FLOOD', this)">🌊 Sel</div>
+                    <span class="filter-group-title">Tür:</span>
+                    <div class="filter-wrap" id="typeFilters">
+                        <div class="pill active" data-type="ALL" onclick="setType('ALL', this)">Tümü</div>
+                        <div class="pill" data-type="FIRE" onclick="setType('FIRE', this)">🔥 Yangın</div>
+                        <div class="pill" data-type="FLOOD" onclick="setType('FLOOD', this)">🌊 Sel</div>
                     </div>
                 </div>
 
                 <div class="filter-group">
-                    <span class="filter-group-title">Tarih Aralığı:</span>
-                    <div class="filter-wrap">
-                        <div class="pill active" onclick="setTimeRange(1, this)">24 Saat</div>
-                        <div class="pill" onclick="setTimeRange(3, this)">3 Gün</div>
-                        <div class="pill" onclick="setTimeRange(7, this)">7 Gün</div>
-                        <div class="pill" onclick="setTimeRange(15, this)">15 Gün</div>
-                        <div class="pill" onclick="setTimeRange(30, this)">30 Gün</div>
-                        <div class="pill" onclick="setTimeRange(90, this)">90 Gün</div>
-                        <div class="pill" onclick="setTimeRange(365, this)">1 Sene</div>
-                        <div class="pill" onclick="setTimeRange(1095, this)">3 Sene</div>
-                        <div class="pill" onclick="setTimeRange(1825, this)">5 Sene</div>
-                        <div class="pill" onclick="setTimeRange(3650, this)">10 Sene</div>
+                    <span class="filter-group-title">Zaman:</span>
+                    <div class="filter-wrap" id="timeFilters">
+                        <div class="pill" data-days="1" onclick="setTimeRange(1, this)">24 Saat</div>
+                        <div class="pill active" data-days="7" onclick="setTimeRange(7, this)">7 Gün</div>
+                        <div class="pill" data-days="30" onclick="setTimeRange(30, this)">30 Gün</div>
+                        <div class="pill" data-days="365" onclick="setTimeRange(365, this)">1 Yıl</div>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-group-title">Sıralama:</span>
+                    <div class="filter-wrap" id="sortFilters">
+                        <div class="pill active" onclick="setSortMode('newest', this)">🕒 En Yeni</div>
+                        <div class="pill" onclick="setSortMode('risk', this)">⚠️ En Riskli</div>
                     </div>
                 </div>
             </div>
 
-            <div class="eq-list" id="cardList"></div>
-            <div class="pagination-container" id="pagination"></div>
+            <div class="eq-list" id="cardList">
+                <div class="state-box">Güncel afet verileri alınıyor...</div>
+            </div>
+            <div class="pagination-container" id="pagination" style="display: none;"></div>
         </main>
 
         <div id="map-view">
@@ -479,149 +676,662 @@
                 <span style="font-size: 18px;">🗺️</span>
                 <span>Harita</span>
             </div>
+            <div class="nav-item" onclick="resetAndLoadData(true)">
+                <span style="font-size: 18px;">🔄</span>
+                <span>Yenile</span>
+            </div>
         </nav>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
-        function updateClock() {
-            const now = new Date();
-            const tr = now.toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul' });
-            const utc = now.toLocaleTimeString('en-GB', { timeZone: 'UTC' });
-            document.getElementById('clock-display').textContent = `TR: ${tr} | UTC: ${utc}`;
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
-
-        const incidents = [
-            { id: 1, scope: 'TR', type: 'FIRE', name: 'Muğla / Marmaris Kızılçam Ormanı', lat: 36.8550, lon: 28.2740, desc: 'Müdahale sürüyor, helikopter desteği var.', risk: 'Kritik', color: '#EF4444', daysAgo: 1 },
-            { id: 2, scope: 'TR', type: 'FIRE', name: 'Antalya / Manavgat Kırsalı', lat: 36.7867, lon: 31.4422, desc: 'Soğutma tamamlandı, kontrol altında.', risk: 'Orta', color: '#F59E0B', daysAgo: 3 },
-            { id: 3, scope: 'TR', type: 'FLOOD', name: 'Rize / Çamlıhemşin Deresi', lat: 41.0450, lon: 41.0020, desc: 'Dere debisi yükseldi, taşkın alarmı.', risk: 'Kritik', color: '#0284C7' },
-            { id: 4, scope: 'TR', type: 'FLOOD', name: 'Giresun / Dereli Deresi', lat: 40.7380, lon: 38.4550, desc: 'Metrekareye 85kg yağış, tahliye yapıldı.', risk: 'Kritik', color: '#0284C7' },
-            { id: 101, scope: 'GLOBAL', type: 'FIRE', name: 'Yunanistan / Rodos Adası', lat: 36.1700, lon: 27.9200, desc: 'Akdeniz sıcak hava dalgası yangını körüklüyor.', risk: 'Kritik', color: '#EF4444', daysAgo: 1 },
-            { id: 102, scope: 'GLOBAL', type: 'FIRE', name: 'ABD / Kaliforniya Sierra Nevada', lat: 37.8651, lon: -119.5383, desc: '12.000 dönüm ormanlık alan etkilendi.', risk: 'Kritik', color: '#EF4444', daysAgo: 1 },
-            { id: 103, scope: 'GLOBAL', type: 'FLOOD', name: 'İspanya / Valensiya DANA Siklonu', lat: 39.4699, lon: -0.3763, desc: 'Nehir taştı, metrekareye 200mm yağış.', risk: 'Kritik', color: '#0284C7' }
+        const TR_PROVINCES = [
+            ['Adana', 37.00, 35.32], ['Adıyaman', 37.76, 38.28], ['Afyonkarahisar', 38.76, 30.54],
+            ['Ağrı', 39.72, 43.05], ['Aksaray', 38.37, 34.03], ['Amasya', 40.65, 35.83],
+            ['Ankara', 39.93, 32.86], ['Antalya', 36.89, 30.71], ['Ardahan', 41.11, 42.70],
+            ['Artvin', 41.18, 41.82], ['Aydın', 37.85, 27.84], ['Balıkesir', 39.65, 27.88],
+            ['Bartın', 41.64, 32.34], ['Batman', 37.89, 41.13], ['Bayburt', 40.26, 40.23],
+            ['Bilecik', 40.14, 29.98], ['Bingöl', 38.88, 40.50], ['Bitlis', 38.40, 42.11],
+            ['Bolu', 40.73, 31.61], ['Burdur', 37.72, 30.29], ['Bursa', 40.19, 29.06],
+            ['Çanakkale', 40.15, 26.41], ['Çankırı', 40.60, 33.62], ['Çorum', 40.55, 34.96],
+            ['Denizli', 37.77, 29.09], ['Diyarbakır', 37.91, 40.22], ['Düzce', 40.84, 31.16],
+            ['Edirne', 41.67, 26.56], ['Elazığ', 38.68, 39.23], ['Erzincan', 39.75, 39.49],
+            ['Erzurum', 39.90, 41.27], ['Eskişehir', 39.78, 30.52], ['Gaziantep', 37.07, 37.38],
+            ['Giresun', 40.91, 38.39], ['Gümüşhane', 40.46, 39.48], ['Hakkari', 37.57, 43.74],
+            ['Hatay', 36.20, 36.16], ['Iğdır', 39.92, 44.04], ['Isparta', 37.76, 30.55],
+            ['İstanbul', 41.01, 28.98], ['İzmir', 38.42, 27.14], ['Kahramanmaraş', 37.59, 36.94],
+            ['Karabük', 41.20, 32.62], ['Karaman', 37.18, 33.22], ['Kars', 40.60, 43.09],
+            ['Kastamonu', 41.39, 33.78], ['Kayseri', 38.73, 35.49], ['Kırıkkale', 39.85, 33.51],
+            ['Kırklareli', 41.73, 27.22], ['Kırşehir', 39.15, 34.17], ['Kilis', 36.72, 37.12],
+            ['Kocaeli', 40.77, 29.92], ['Konya', 37.87, 32.48], ['Kütahya', 39.42, 29.98],
+            ['Malatya', 38.36, 38.31], ['Manisa', 38.61, 27.43], ['Mardin', 37.31, 40.74],
+            ['Mersin', 36.80, 34.63], ['Muğla', 37.21, 28.36], ['Muş', 38.75, 41.49],
+            ['Nevşehir', 38.62, 34.71], ['Niğde', 37.97, 34.68], ['Ordu', 40.98, 37.88],
+            ['Osmaniye', 37.07, 36.25], ['Rize', 41.02, 40.52], ['Sakarya', 40.77, 30.40],
+            ['Samsun', 41.29, 36.33], ['Şanlıurfa', 37.17, 38.79], ['Siirt', 37.93, 41.94],
+            ['Sinop', 42.03, 35.15], ['Şırnak', 37.52, 42.46], ['Sivas', 39.75, 37.02],
+            ['Tekirdağ', 40.98, 27.51], ['Tokat', 40.31, 36.55], ['Trabzon', 41.00, 39.72],
+            ['Tunceli', 39.11, 39.55], ['Uşak', 38.68, 29.41], ['Van', 38.50, 43.38],
+            ['Yalova', 40.65, 29.27], ['Yozgat', 39.82, 34.81], ['Zonguldak', 41.45, 31.79]
         ];
 
+        const COUNTRY_TR = {
+            'Türkiye': 'Türkiye', 'Turkey': 'Türkiye',
+            'Australia': 'Avustralya', 'United States': 'ABD', 'USA': 'ABD',
+            'India': 'Hindistan', 'China': 'Çin', 'Indonesia': 'Endonezya',
+            'Brazil': 'Brezilya', 'Canada': 'Kanada', 'Greece': 'Yunanistan',
+            'Spain': 'İspanya', 'Italy': 'İtalya', 'Portugal': 'Portekiz',
+            'France': 'Fransa', 'Germany': 'Almanya', 'Russia': 'Rusya',
+            'South Africa': 'Güney Afrika', 'Nigeria': 'Nijerya',
+            'Central African Republic': 'Orta Afrika Cumhuriyeti',
+            'South Sudan': 'Güney Sudan', 'Sudan': 'Sudan', 'Chad': 'Çad',
+            'Cameroon': 'Kamerun', 'Benin': 'Benin', 'Niger': 'Nijer',
+            'Burkina Faso': 'Burkina Faso', 'Ethiopia': 'Etiyopya',
+            'Kenya': 'Kenya', 'Tanzania': 'Tanzanya', 'Mozambique': 'Mozambik',
+            'Madagascar': 'Madagaskar', 'Angola': 'Angola',
+            'Democratic Republic of Congo': 'Kongo DC', 'Congo': 'Kongo',
+            'Zambia': 'Zambiya', 'Zimbabwe': 'Zimbabve', 'Guyana': 'Guyana',
+            'Venezuela': 'Venezuela', 'Colombia': 'Kolombiya', 'Peru': 'Peru',
+            'Bolivia': 'Bolivya', 'Paraguay': 'Paraguay', 'Argentina': 'Arjantin',
+            'Chile': 'Şili', 'Mexico': 'Meksika', 'México': 'Meksika',
+            'Iraq': 'Irak', 'Iran': 'İran', 'Syria': 'Suriye',
+            'Pakistan': 'Pakistan', 'Bangladesh': 'Bangladeş', 'Nepal': 'Nepal',
+            'Vietnam': 'Vietnam', 'Thailand': 'Tayland', 'Philippines': 'Filipinler',
+            'Myanmar': 'Myanmar', 'Malaysia': 'Malezya', 'Japan': 'Japonya',
+            'South Korea': 'Güney Kore', 'Serbia': 'Sırbistan', 'Romania': 'Romanya',
+            'Bulgaria': 'Bulgaristan', 'Ukraine': 'Ukrayna', 'Poland': 'Polonya',
+            'Hungary': 'Macaristan', 'Albania': 'Arnavutluk',
+            'United Kingdom': 'Birleşik Krallık', 'Norway': 'Norveç',
+            'Sweden': 'İsveç', 'New Zealand': 'Yeni Zelanda', 'Morocco': 'Fas',
+            'Algeria': 'Cezayir', 'Tunisia': 'Tunus', 'Egypt': 'Mısır',
+            'Saudi Arabia': 'Suudi Arabistan', 'Afghanistan': 'Afganistan',
+            'Sri Lanka': 'Sri Lanka', 'Cambodia': 'Kamboçya', 'Laos': 'Laos',
+            'Mali': 'Mali', 'Ghana': 'Gana', 'Senegal': 'Senegal',
+            'Uganda': 'Uganda', 'Somalia': 'Somali', 'Ecuador': 'Ekvador',
+            'Guatemala': 'Guatemala', 'Honduras': 'Honduras', 'Nicaragua': 'Nikaragua'
+        };
+
+        let rawData = [];
+        let currentFilteredList = [];
         let currentScope = 'TR';
         let currentType = 'ALL';
-        let currentDays = 1;
+        let currentDays = 7;
+        let currentSort = 'newest';
         let searchQuery = '';
         let currentPage = 1;
-        const pageSize = 5;
+        const pageSize = 25;
 
         let map = null;
         let markerLayer = null;
+        let mapMarkers = [];
+        let pendingFocusIncident = null;
+
+        let autoRefreshEnabled = true;
+        let autoRefreshTimer = null;
+        let lastUpdatedAt = null;
+        let lastResetAt = 0;
+        let activeRequestSeq = 0;
+        let activeAbortController = null;
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function nearestTrProvince(lat, lon) {
+            if (isNaN(lat) || isNaN(lon)) return 'Türkiye';
+            let bestName = 'Türkiye';
+            let bestDist = Infinity;
+            for (const [name, pLat, pLon] of TR_PROVINCES) {
+                const dLat = lat - pLat;
+                const dLon = (lon - pLon) * Math.cos(pLat * Math.PI / 180);
+                const d2 = dLat * dLat + dLon * dLon;
+                if (d2 < bestDist) {
+                    bestDist = d2;
+                    bestName = name;
+                }
+            }
+            return `${bestName} Civarı`;
+        }
+
+        function translateCountry(rawCountry) {
+            if (!rawCountry) return 'Dünya';
+            return rawCountry
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean)
+                .map(part => COUNTRY_TR[part] || part)
+                .join(', ');
+        }
+
+        function parseGdacsDateMs(val) {
+            if (!val) return 0;
+            const s = String(val).trim();
+            if (!s) return 0;
+            const iso = s.includes('T') ? s : s.replace(' ', 'T');
+            const withTz = /Z|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : `${iso}Z`;
+            return new Date(withTz).getTime() || 0;
+        }
+
+        function formatTrDate(ms) {
+            if (!ms) return '-';
+            const d = new Date(ms + 3 * 3600 * 1000);
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const yy = d.getUTCFullYear();
+            return `${dd}.${mm}.${yy}`;
+        }
+
+        function formatRelativeDay(ms) {
+            if (!ms) return '';
+            const trNow = new Date(Date.now() + 3 * 3600 * 1000);
+            const trEv = new Date(ms + 3 * 3600 * 1000);
+            const nowDay = Date.UTC(trNow.getUTCFullYear(), trNow.getUTCMonth(), trNow.getUTCDate());
+            const evDay = Date.UTC(trEv.getUTCFullYear(), trEv.getUTCMonth(), trEv.getUTCDate());
+            const diffDays = Math.round((nowDay - evDay) / 86400000);
+            if (diffDays <= 0) return 'Bugün';
+            if (diffDays === 1) return 'Dün';
+            return `${diffDays} gün önce`;
+        }
+
+        function updateLiveIndicator() {
+            const dot = document.getElementById('live-dot');
+            const textEl = document.getElementById('live-text');
+            if (!dot || !textEl) return;
+
+            dot.classList.toggle('paused', !autoRefreshEnabled);
+            if (!autoRefreshEnabled) {
+                textEl.textContent = 'Canlı (⏸)';
+            } else if (lastUpdatedAt) {
+                const hh = String(lastUpdatedAt.getHours()).padStart(2, '0');
+                const mm = String(lastUpdatedAt.getMinutes()).padStart(2, '0');
+                const ss = String(lastUpdatedAt.getSeconds()).padStart(2, '0');
+                textEl.textContent = `Canlı • ${hh}:${mm}:${ss}`;
+            } else {
+                textEl.textContent = 'Canlı';
+            }
+        }
+
+        function startAutoRefresh() {
+            if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+            if (!autoRefreshEnabled) return;
+            autoRefreshTimer = setInterval(() => {
+                loadData(true);
+            }, 60000);
+        }
+
+        function toggleAutoRefresh() {
+            autoRefreshEnabled = !autoRefreshEnabled;
+            updateLiveIndicator();
+            startAutoRefresh();
+        }
+
+        function mapGdacsFeature(f) {
+            const p = f.properties || {};
+            const coords = f.geometry?.coordinates || [];
+            const lon = Number(coords[0]);
+            const lat = Number(coords[1]);
+            const isFire = p.eventtype === 'WF';
+            const rawCountry = p.country || '';
+            const isTurkey = p.iso3 === 'TUR' ||
+                rawCountry.toLowerCase().includes('türk') ||
+                rawCountry.toLowerCase().includes('turk') ||
+                (Array.isArray(p.affectedcountries) && p.affectedcountries.some(c => c.iso3 === 'TUR'));
+
+            const countryTr = translateCountry(rawCountry);
+            const title = isTurkey ? nearestTrProvince(lat, lon) : countryTr;
+
+            const alertLevel = String(p.alertlevel || 'Green').toLowerCase();
+            let riskLabel = 'İzlemede';
+            let riskClass = 'risk-low';
+            let riskRank = 1;
+            if (alertLevel === 'red') {
+                riskLabel = 'Yüksek Risk';
+                riskClass = 'risk-high';
+                riskRank = 3;
+            } else if (alertLevel === 'orange') {
+                riskLabel = 'Orta Risk';
+                riskClass = 'risk-med';
+                riskRank = 2;
+            }
+
+            let badgeBg = isFire ? '#EF4444' : '#0284C7';
+            if (alertLevel === 'red') {
+                badgeBg = isFire ? '#B91C1C' : '#1D4ED8';
+            } else if (alertLevel === 'orange') {
+                badgeBg = isFire ? '#EA580C' : '#0369A1';
+            }
+
+            const areaHa = (p.severitydata && p.severitydata.severityunit === 'ha')
+                ? Number(p.severitydata.severity) || 0
+                : 0;
+            const isCurrent = String(p.iscurrent).toLowerCase() === 'true';
+
+            const fromMs = parseGdacsDateMs(p.fromdate);
+            const toMs = parseGdacsDateMs(p.todate);
+            const modMs = parseGdacsDateMs(p.datemodified);
+            const eventMs = Math.max(toMs, modMs, fromMs);
+
+            let summary = '';
+            if (isFire) {
+                summary = areaHa > 0
+                    ? `${areaHa.toLocaleString('tr-TR')} hektar etkilenmiş alan`
+                    : 'Uydu termal orman yangını tespiti';
+            } else {
+                summary = isCurrent
+                    ? 'Aktif su baskını ve taşkın takibi'
+                    : 'Nehir taşkını ve su baskını kaydı';
+            }
+
+            const reportUrl = p.url && typeof p.url.report === 'string' && p.url.report.startsWith('https://www.gdacs.org/')
+                ? p.url.report
+                : '';
+
+            return {
+                id: `${p.eventtype}-${p.eventid}`,
+                scope: isTurkey ? 'TR' : 'GLOBAL',
+                type: isFire ? 'FIRE' : 'FLOOD',
+                title,
+                countryTr,
+                lat,
+                lon,
+                riskLabel,
+                riskClass,
+                riskRank,
+                badgeBg,
+                areaHa,
+                isCurrent,
+                summary,
+                sourceLabel: isFire ? 'GWIS Uydu Yangın Takibi' : 'GloFAS Taşkın Radarı',
+                fromMs,
+                toMs,
+                eventMs,
+                reportUrl
+            };
+        }
+
+        async function fetchGdacsFeatures(url, signal) {
+            const res = await fetch(url, { signal, cache: 'no-store' });
+            if (res.status === 204) return [];
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            if (!text || !text.trim()) return [];
+            const json = JSON.parse(text);
+            return Array.isArray(json.features) ? json.features : [];
+        }
+
+        function resetAndLoadData(force = false) {
+            const nowMs = Date.now();
+            if (!force && nowMs - lastResetAt < 1000) return;
+            lastResetAt = nowMs;
+
+            if (activeAbortController) {
+                try { activeAbortController.abort(); } catch (e) {}
+                activeAbortController = null;
+            }
+
+            rawData = [];
+            currentFilteredList = [];
+            pendingFocusIncident = null;
+            currentPage = 1;
+
+            try {
+                localStorage.clear();
+                sessionStorage.clear();
+            } catch (e) {}
+
+            if (markerLayer) {
+                markerLayer.clearLayers();
+            }
+            mapMarkers = [];
+
+            document.getElementById('statTotal').textContent = '-';
+            document.getElementById('statFire').textContent = '-';
+            document.getElementById('statFlood').textContent = '-';
+            document.getElementById('pagination').style.display = 'none';
+
+            loadData(false);
+        }
+
+        async function loadData(isBackground = false) {
+            const mySeq = ++activeRequestSeq;
+            if (activeAbortController) {
+                try { activeAbortController.abort(); } catch (e) {}
+            }
+            const controller = new AbortController();
+            activeAbortController = controller;
+            const timeoutId = setTimeout(() => controller.abort(), 14000);
+
+            const container = document.getElementById('cardList');
+            if (!isBackground) {
+                container.innerHTML = '<div class="state-box">Güncel afet verileri alınıyor...</div>';
+            }
+
+            const cacheBust = Date.now();
+            const fmt = d => d.toISOString().slice(0, 10);
+            const now = new Date();
+            const toDate = fmt(new Date(now.getTime() + 86400000));
+            const fromDate = fmt(new Date(now.getTime() - currentDays * 86400000));
+            const baseParams = `alertlevel=Green;Orange;Red&fromdate=${fromDate}&todate=${toDate}&_t=${cacheBust}`;
+
+            try {
+                let features = [];
+
+                if (currentScope === 'TR') {
+                    const eventParam = currentType === 'FIRE' ? 'WF' : (currentType === 'FLOOD' ? 'FL' : 'WF;FL');
+                    const urlTR = `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=${eventParam}&country=${encodeURIComponent('Türkiye')}&${baseParams}&pagesize=100`;
+                    features = await fetchGdacsFeatures(urlTR, controller.signal);
+                } else {
+                    if (currentType === 'FIRE') {
+                        features = await fetchGdacsFeatures(
+                            `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=WF&${baseParams}&pagesize=100`,
+                            controller.signal
+                        );
+                    } else if (currentType === 'FLOOD') {
+                        features = await fetchGdacsFeatures(
+                            `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=FL&${baseParams}&pagesize=100`,
+                            controller.signal
+                        );
+                    } else {
+                        const [wfRes, flRes] = await Promise.allSettled([
+                            fetchGdacsFeatures(
+                                `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=WF&${baseParams}&pagesize=60`,
+                                controller.signal
+                            ),
+                            fetchGdacsFeatures(
+                                `https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?eventlist=FL&${baseParams}&pagesize=60`,
+                                controller.signal
+                            )
+                        ]);
+                        if (wfRes.status === 'fulfilled') features.push(...wfRes.value);
+                        if (flRes.status === 'fulfilled') features.push(...flRes.value);
+                        if (wfRes.status === 'rejected' && flRes.status === 'rejected') {
+                            throw wfRes.reason;
+                        }
+                    }
+                }
+
+                clearTimeout(timeoutId);
+                if (mySeq !== activeRequestSeq) return;
+
+                const mapped = features.map(mapGdacsFeature);
+                const seen = new Set();
+                rawData = mapped.filter(item => {
+                    if (seen.has(item.id)) return false;
+                    seen.add(item.id);
+                    return true;
+                });
+
+                lastUpdatedAt = new Date();
+                updateLiveIndicator();
+                applyFilters();
+            } catch (err) {
+                clearTimeout(timeoutId);
+                if (mySeq !== activeRequestSeq || err.name === 'AbortError') return;
+                await loadFallbackEvents(mySeq, isBackground);
+            }
+        }
+
+        async function loadFallbackEvents(mySeq, isBackground) {
+            const container = document.getElementById('cardList');
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+                const features = await fetchGdacsFeatures(
+                    `https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP?_t=${Date.now()}`,
+                    controller.signal
+                );
+                clearTimeout(timeoutId);
+                if (mySeq !== activeRequestSeq) return;
+
+                const cutoffMs = Date.now() - currentDays * 86400000;
+                const mapped = features
+                    .filter(f => f.properties?.eventtype === 'WF' || f.properties?.eventtype === 'FL')
+                    .map(mapGdacsFeature)
+                    .filter(item => {
+                        if (currentScope === 'TR' && item.scope !== 'TR') return false;
+                        if (item.eventMs && item.eventMs < cutoffMs) return false;
+                        return true;
+                    });
+
+                rawData = mapped;
+                lastUpdatedAt = new Date();
+                updateLiveIndicator();
+                applyFilters();
+            } catch (e) {
+                if (mySeq !== activeRequestSeq) return;
+                if (!isBackground) {
+                    container.innerHTML = `
+                        <div class="state-box" style="color: #F87171;">
+                            Güncel afet verileri şu anda alınamadı.<br>
+                            Lütfen internet bağlantınızı kontrol edip tekrar deneyin.
+                            <div class="state-actions">
+                                <button class="btn-quick" onclick="resetAndLoadData(true)">🔄 Tekrar Dene</button>
+                            </div>
+                        </div>`;
+                }
+            }
+        }
 
         function setScope(scope, el) {
-            document.querySelectorAll('#pill-tr, #pill-global').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('#scopeFilters .pill').forEach(p => p.classList.remove('active'));
             el.classList.add('active');
             currentScope = scope;
             currentPage = 1;
-            renderAll();
+            if (map && !pendingFocusIncident) {
+                if (scope === 'TR') {
+                    map.setView([39.0, 35.0], 5);
+                } else {
+                    map.setView([20.0, 15.0], 2);
+                }
+            }
+            loadData(false);
         }
 
         function setType(type, el) {
-            el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('#typeFilters .pill').forEach(p => p.classList.remove('active'));
             el.classList.add('active');
             currentType = type;
             currentPage = 1;
-            renderAll();
+            loadData(false);
         }
 
         function setTimeRange(days, el) {
-            el.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('#timeFilters .pill').forEach(p => p.classList.remove('active'));
+            if (el) {
+                el.classList.add('active');
+            } else {
+                const target = document.querySelector(`#timeFilters .pill[data-days="${days}"]`);
+                if (target) target.classList.add('active');
+            }
+            currentDays = days;
+            currentPage = 1;
+            loadData(false);
+        }
+
+        function setSortMode(mode, el) {
+            document.querySelectorAll('#sortFilters .pill').forEach(p => p.classList.remove('active'));
             el.classList.add('active');
-            renderAll();
+            currentSort = mode;
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function onSearchInput() {
+            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            currentPage = 1;
+            applyFilters();
+        }
+
+        function quickSwitchTime(days) {
+            setTimeRange(days, null);
+        }
+
+        function quickSwitchGlobal() {
+            const globalPill = document.getElementById('pill-global');
+            if (globalPill) setScope('GLOBAL', globalPill);
         }
 
         function applyFilters() {
-            searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
-            currentPage = 1;
-            renderAll();
-        }
-
-        function getFiltered() {
-            return incidents.filter(i => {
-                const matchScope = i.scope === currentScope;
-                const matchType = currentType === 'ALL' || i.type === currentType;
-                const matchSearch = searchQuery === '' ||
-                    i.name.toLowerCase().includes(searchQuery) ||
-                    i.desc.toLowerCase().includes(searchQuery);
-                const matchTime = (i.daysAgo || 1) <= currentDays;
-                return matchScope && matchType && matchSearch && matchTime;
+            let filtered = rawData.filter(item => {
+                if (currentScope === 'TR' && item.scope !== 'TR') return false;
+                if (currentType !== 'ALL' && item.type !== currentType) return false;
+                if (searchQuery) {
+                    const typeWords = item.type === 'FIRE' ? 'yangın orman fire' : 'sel taşkın flood';
+                    const haystack = `${item.title} ${item.countryTr} ${item.summary} ${item.riskLabel} ${typeWords}`.toLowerCase();
+                    if (!haystack.includes(searchQuery)) return false;
+                }
+                return true;
             });
+
+            filtered.sort((a, b) => {
+                if (currentSort === 'risk') {
+                    if (b.riskRank !== a.riskRank) return b.riskRank - a.riskRank;
+                    if (b.isCurrent !== a.isCurrent) return b.isCurrent ? 1 : -1;
+                    if (b.areaHa !== a.areaHa) return b.areaHa - a.areaHa;
+                }
+                return b.eventMs - a.eventMs;
+            });
+
+            currentFilteredList = filtered;
+
+            document.getElementById('statTotal').textContent = filtered.length;
+            document.getElementById('statFire').textContent = filtered.filter(i => i.type === 'FIRE').length;
+            document.getElementById('statFlood').textContent = filtered.filter(i => i.type === 'FLOOD').length;
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+            if (currentPage > totalPages) currentPage = 1;
+
+            renderCurrentPage();
+            renderPagination(totalPages);
+            if (map) updateMapMarkers(filtered);
         }
 
-        function renderAll() {
-            const items = getFiltered();
-
-            document.getElementById('statTotal').textContent = items.length;
-            document.getElementById('statFire').textContent = items.filter(i => i.type === 'FIRE').length;
-            document.getElementById('statFlood').textContent = items.filter(i => i.type === 'FLOOD').length;
-
-            const totalPages = Math.ceil(items.length / pageSize) || 1;
-            if (currentPage > totalPages) currentPage = totalPages;
-            const start = (currentPage - 1) * pageSize;
-            const pageItems = items.slice(start, start + pageSize);
-
+        function renderCurrentPage() {
             const container = document.getElementById('cardList');
-            container.innerHTML = '';
+            if (!currentFilteredList.length) {
+                const timeLabel = currentDays === 1 ? '24 saatte' : (currentDays === 365 ? '1 yılda' : `${currentDays} günde`);
+                const scopeLabel = currentScope === 'TR' ? 'Türkiye için' : 'bu aralıkta';
+                const suggestLonger = currentDays < 365
+                    ? `<button class="btn-quick" onclick="quickSwitchTime(${currentDays < 30 ? 30 : 365})">📅 Son ${currentDays < 30 ? '30 Günü' : '1 Yılı'} Göster</button>`
+                    : '';
+                const suggestGlobal = currentScope === 'TR'
+                    ? `<button class="btn-quick" onclick="quickSwitchGlobal()">🌍 Dünya Olaylarına Bak</button>`
+                    : '';
 
-            pageItems.forEach(i => {
-                const card = document.createElement('div');
-                card.className = 'eq-card';
-                card.innerHTML = `
-                    <div class="eq-card-header">
-                        <div class="eq-badge" style="background: ${i.color};">
-                            <span class="mag">${i.type === 'FIRE' ? '🔥' : '🌊'}</span>
-                            <span class="type">${i.risk}</span>
-                        </div>
-                        <div class="eq-info">
-                            <div class="eq-location">${i.name}</div>
-                            <div class="eq-sub">
-                                <span class="eq-country-tag">${i.type === 'FIRE' ? 'YANGIN' : 'SEL'}</span>
-                                <span>${i.desc}</span>
+                container.innerHTML = `
+                    <div class="state-box">
+                        Son ${timeLabel} ${scopeLabel} eşleşen yangın veya sel kaydı bulunamadı.
+                        ${(suggestLonger || suggestGlobal) ? `<div class="state-actions">${suggestLonger}${suggestGlobal}</div>` : ''}
+                    </div>`;
+                return;
+            }
+
+            const start = (currentPage - 1) * pageSize;
+            const pageItems = currentFilteredList.slice(start, start + pageSize);
+
+            container.innerHTML = pageItems.map((item, idx) => {
+                const hasCoords = !isNaN(item.lat) && !isNaN(item.lon) && (item.lat !== 0 || item.lon !== 0);
+                const displayTitle = (currentScope === 'GLOBAL' && item.scope === 'TR')
+                    ? `Türkiye • ${item.title}`
+                    : item.title;
+                const dateStr = formatTrDate(item.eventMs);
+                const relStr = formatRelativeDay(item.eventMs);
+                const fromStr = formatTrDate(item.fromMs);
+                const typeTag = item.type === 'FIRE'
+                    ? '<span class="eq-tag eq-tag-fire">🔥 YANGIN</span>'
+                    : '<span class="eq-tag eq-tag-flood">🌊 SEL</span>';
+
+                return `
+                    <div class="eq-card" onclick="this.classList.toggle('expanded')">
+                        <div class="eq-card-header">
+                            <div class="eq-badge" style="background: ${item.badgeBg};">
+                                <span class="mag">${item.type === 'FIRE' ? '🔥' : '🌊'}</span>
+                                <span class="type">${item.type === 'FIRE' ? 'YANGIN' : 'SEL'}</span>
+                            </div>
+                            <div class="eq-info">
+                                <div class="eq-location">${escapeHtml(displayTitle)}</div>
+                                <div class="eq-sub">
+                                    ${typeTag}
+                                    <span class="eq-risk-pill ${item.riskClass}">${escapeHtml(item.riskLabel)}</span>
+                                    ${item.isCurrent ? '<span style="color:#34D399; font-weight:700;">● Aktif</span>' : ''}
+                                </div>
+                            </div>
+                            <div class="eq-meta">
+                                <div style="font-weight: 800; color: #38BDF8; font-size: 12px;">${escapeHtml(relStr)}</div>
+                                <div style="font-size: 10px; color: #94A3B8; margin-top: 2px;">${escapeHtml(dateStr)}</div>
                             </div>
                         </div>
-                    </div>
-                    <div class="eq-details">
-                        <div>Risk Durumu: <strong>${i.risk}</strong></div>
-                        <div>Koordinat: <strong>${i.lat}, ${i.lon}</strong></div>
-                    </div>
-                `;
-                card.onclick = () => card.classList.toggle('expanded');
-                container.appendChild(card);
-            });
-
-            renderPagination(totalPages);
-            updateMapMarkers(items);
+                        <div class="eq-date-row">
+                            <span>${escapeHtml(item.summary)}</span>
+                            <span style="color: #475569;">•</span>
+                            <span style="color: #64748B; font-size: 10px;">Detay ▾</span>
+                        </div>
+                        <div class="eq-details">
+                            <div class="detail-grid">
+                                <div>📍 <b>Bölge:</b> ${escapeHtml(item.title)} (${escapeHtml(item.countryTr)})</div>
+                                <div>⚠️ <b>Seviye:</b> ${escapeHtml(item.riskLabel)}</div>
+                                <div>📅 <b>Başlangıç:</b> ${escapeHtml(fromStr)}</div>
+                                <div>🕒 <b>Son Güncelleme:</b> ${escapeHtml(dateStr)}</div>
+                                ${item.areaHa > 0 ? `<div>🌲 <b>Etkilenen Alan:</b> ${item.areaHa.toLocaleString('tr-TR')} ha</div>` : ''}
+                                <div>🌐 <b>Koordinat:</b> ${hasCoords ? `${item.lat.toFixed(3)}, ${item.lon.toFixed(3)}` : '-'}</div>
+                                <div style="grid-column: span 2;">🛰️ <b>Kaynak:</b> ${escapeHtml(item.sourceLabel)}</div>
+                            </div>
+                            <div class="detail-actions">
+                                ${hasCoords ? `<button class="btn-card-action" onclick="event.stopPropagation(); focusOnMap(${start + idx})">🗺️ Haritada Göster</button>` : ''}
+                                ${item.reportUrl ? `<a class="btn-card-action" href="${escapeHtml(item.reportUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📄 Resmi Rapor</a>` : ''}
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
         }
 
         function renderPagination(totalPages) {
             const pDiv = document.getElementById('pagination');
-            pDiv.innerHTML = '';
-            if (totalPages <= 1) return;
-
-            const prev = document.createElement('div');
-            prev.className = `page-btn ${currentPage === 1 ? 'disabled' : ''}`;
-            prev.textContent = '◀';
-            prev.onclick = () => { if (currentPage > 1) { currentPage--; renderAll(); } };
-            pDiv.appendChild(prev);
-
-            for (let i = 1; i <= totalPages; i++) {
-                const btn = document.createElement('div');
-                btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
-                btn.textContent = i;
-                btn.onclick = () => { currentPage = i; renderAll(); };
-                pDiv.appendChild(btn);
+            if (totalPages <= 1) {
+                pDiv.style.display = 'none';
+                pDiv.innerHTML = '';
+                return;
             }
 
-            const next = document.createElement('div');
-            next.className = `page-btn ${currentPage === totalPages ? 'disabled' : ''}`;
-            next.textContent = '▶';
-            next.onclick = () => { if (currentPage < totalPages) { currentPage++; renderAll(); } };
-            pDiv.appendChild(next);
+            pDiv.style.display = 'flex';
+            let html = `<div class="page-btn ${currentPage === 1 ? 'disabled' : ''}" onclick="goToPage(${currentPage - 1})">◀</div>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (totalPages > 7) {
+                    if (i !== 1 && i !== totalPages && Math.abs(i - currentPage) > 1) {
+                        if (i === 2 || i === totalPages - 1) {
+                            html += `<div class="page-btn disabled" style="border:none; background:transparent;">...</div>`;
+                        }
+                        continue;
+                    }
+                }
+                html += `<div class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</div>`;
+            }
+
+            html += `<div class="page-btn ${currentPage === totalPages ? 'disabled' : ''}" onclick="goToPage(${currentPage + 1})">▶</div>`;
+            pDiv.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.max(1, Math.ceil(currentFilteredList.length / pageSize));
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderCurrentPage();
+            renderPagination(totalPages);
+            document.querySelector('.app-shell').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function focusOnMap(index) {
+            const item = currentFilteredList[index];
+            if (!item || isNaN(item.lat) || isNaN(item.lon)) return;
+            pendingFocusIncident = item;
+            switchTab('map');
         }
 
         function switchTab(tab) {
@@ -635,34 +1345,76 @@
                 document.getElementById('list-view').style.display = 'none';
                 document.getElementById('map-view').style.display = 'block';
                 initMap();
-                setTimeout(() => map.invalidateSize(), 150);
             }
         }
 
         function initMap() {
-            if (map) return;
-            map = L.map('map', { attributionControl: false }).setView([39.0, 35.0], 5);
-            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(map);
-            markerLayer = L.layerGroup().addTo(map);
-            updateMapMarkers(getFiltered());
+            if (!map) {
+                const initCenter = currentScope === 'TR' ? [39.0, 35.0] : [20.0, 15.0];
+                const initZoom = currentScope === 'TR' ? 5 : 2;
+                map = L.map('map', { attributionControl: false }).setView(initCenter, initZoom);
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+                    maxZoom: 16
+                }).addTo(map);
+                markerLayer = L.layerGroup().addTo(map);
+            }
+
+            setTimeout(() => {
+                map.invalidateSize();
+                updateMapMarkers(currentFilteredList);
+                if (pendingFocusIncident) {
+                    const target = pendingFocusIncident;
+                    pendingFocusIncident = null;
+                    map.flyTo([target.lat, target.lon], 8, { duration: 0.7 });
+                    const match = mapMarkers.find(m => m._incidentId === target.id);
+                    if (match) match.openPopup();
+                }
+            }, 180);
         }
 
         function updateMapMarkers(items) {
             if (!markerLayer) return;
             markerLayer.clearLayers();
-            items.forEach(i => {
-                const c = L.circleMarker([i.lat, i.lon], {
-                    radius: 8,
-                    fillColor: i.color,
-                    color: '#fff',
+            mapMarkers = [];
+
+            items.forEach(item => {
+                if (isNaN(item.lat) || isNaN(item.lon)) return;
+                const radius = item.riskRank === 3 ? 11 : (item.riskRank === 2 ? 9 : 7);
+                const marker = L.circleMarker([item.lat, item.lon], {
+                    radius,
+                    fillColor: item.badgeBg,
+                    color: '#FFF',
                     weight: 1.5,
                     fillOpacity: 0.9
-                }).bindPopup(`<strong>${i.name}</strong><br>${i.desc}`);
-                markerLayer.addLayer(c);
+                }).bindPopup(
+                    `<strong>${escapeHtml(item.title)}</strong><br>` +
+                    `${item.type === 'FIRE' ? '🔥 Orman Yangını' : '🌊 Sel & Taşkın'} • ${escapeHtml(item.riskLabel)}<br>` +
+                    `${escapeHtml(item.summary)}<br>` +
+                    `<small>Tarih: ${escapeHtml(formatTrDate(item.eventMs))}</small>`
+                );
+                marker._incidentId = item.id;
+                markerLayer.addLayer(marker);
+                mapMarkers.push(marker);
             });
         }
 
-        window.onload = () => renderAll();
+        // Her açılışta ve uygulama öne geldiğinde eski verileri temizleyip güncel verileri çek
+        resetAndLoadData(true);
+        startAutoRefresh();
+
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) resetAndLoadData();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                resetAndLoadData();
+            }
+        });
+
+        document.addEventListener('resume', () => {
+            resetAndLoadData();
+        });
     </script>
 </body>
 
